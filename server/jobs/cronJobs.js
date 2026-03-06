@@ -1,14 +1,14 @@
 import cron from "node-cron";
-import { fetchDevBlogs } from "../services/fetchBlogs.js";
+import { fetchAllBlogs } from "../services/fetchBlogs.js";
 
 export const startCron = async () => {
   // Fetch immediately on startup
   console.log("Fetching blogs on startup...");
-  await fetchDevBlogs();
+  await fetchAllBlogs();
 
   // Then fetch every hour
   cron.schedule("0 * * * *", async () => {
-    console.log("Fetching blogs...");
-    await fetchDevBlogs();
+    console.log("Scheduled blog fetch...");
+    await fetchAllBlogs();
   });
 };

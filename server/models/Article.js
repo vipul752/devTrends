@@ -7,11 +7,12 @@ const articleSchema = new mongoose.Schema({
   },
   summary: {
     type: String,
-    required: true,
+    default: "",
   },
   url: {
     type: String,
     required: true,
+    unique: true,
   },
   image: String,
   source: {
