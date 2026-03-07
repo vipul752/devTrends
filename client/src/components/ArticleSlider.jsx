@@ -70,9 +70,7 @@ export default function ArticleSlider({ articles, title = "Latest Articles" }) {
         {articles.map((article) => (
           <a
             key={article._id}
-            href={article.url}
-            target="_blank"
-            rel="noopener noreferrer"
+            href={`/article/${article._id}`}
             className="min-w-[300px] max-w-[300px] bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 group"
           >
             <div className="h-40 bg-gradient-to-br from-purple-100 to-blue-100 overflow-hidden">

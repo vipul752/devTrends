@@ -45,9 +45,7 @@ export default function HeroArticle({ article }) {
 
         <div className="flex items-center gap-4">
           <a
-            href={article.url}
-            target="_blank"
-            rel="noopener noreferrer"
+            href={`/article/${article._id}`}
             className="inline-flex items-center gap-2 px-6 py-3 bg-gray-900 text-white rounded-full font-medium hover:bg-gray-800 transition-all shadow-lg hover:shadow-xl"
           >
             Read article

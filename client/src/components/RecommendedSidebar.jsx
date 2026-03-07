@@ -20,9 +20,7 @@ export default function RecommendedSidebar({
         {trendingArticles?.slice(0, 4).map((article, index) => (
           <a
             key={article._id}
-            href={article.url}
-            target="_blank"
-            rel="noopener noreferrer"
+            href={`/article/${article._id}`}
             className="flex items-start gap-3 py-3 border-b border-gray-100 last:border-0 hover:bg-gray-50 -mx-2 px-2 rounded-lg transition-all group"
           >
             <span className="text-2xl font-bold text-gray-200 group-hover:text-purple-300 transition-colors">
@@ -46,12 +44,7 @@ export default function RecommendedSidebar({
 
         {/* Featured Card */}
         {featuredArticle && (
-          <a
-            href={featuredArticle.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="block group"
-          >
+          <a href={`/article/${featuredArticle._id}`} className="block group">
             <div className="relative h-40 bg-gradient-to-br from-purple-100 to-blue-100 overflow-hidden">
               {featuredArticle.image ? (
                 <img
@@ -81,9 +74,7 @@ export default function RecommendedSidebar({
           {smallArticles.map((article) => (
             <a
               key={article._id}
-              href={article.url}
-              target="_blank"
-              rel="noopener noreferrer"
+              href={`/article/${article._id}`}
               className="flex items-center gap-3 group"
             >
               <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-gray-100 to-gray-200 overflow-hidden flex-shrink-0">
