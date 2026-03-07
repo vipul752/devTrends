@@ -1,41 +1,74 @@
-# DevTrends Server
+# DevTrends
 
-A Node.js/Express backend API for aggregating and serving developer blog articles from various sources.
+A full-stack developer blog aggregator that collects articles from multiple sources including Dev.to, Medium, HackerNews, Reddit, Hashnode, and FreeCodeCamp.
 
 ## Tech Stack
+
+### Backend
 
 - **Runtime**: Node.js with ES Modules
 - **Framework**: Express.js
 - **Databases**:
   - MongoDB (Mongoose) - Articles storage
-  - PostgreSQL - User data & authentication
+  - PostgreSQL (Neon) - User data & authentication
 - **Authentication**: JWT + bcrypt
 - **Scheduling**: node-cron
+- **RSS Parsing**: rss-parser
+
+### Frontend
+
+- **Framework**: Next.js 15 (App Router)
+- **Styling**: Tailwind CSS
+- **HTTP Client**: Axios
 
 ## Project Structure
 
 ```
-server/
-├── config/
-│   ├── mongo.js          # MongoDB connection
-│   └── postgres.js       # PostgreSQL connection
-├── controllers/
-│   ├── articleController.js   # Article CRUD operations
-│   ├── bookmarkController.js  # Bookmark management
-│   └── userController.js      # User auth (register/login)
-├── jobs/
-│   └── cronJobs.js       # Scheduled blog fetching
-├── models/
-│   └── Article.js        # Mongoose article schema
-├── routes/
-│   ├── articleRoutes.js  # /articles endpoints
-│   ├── bookmarkRoutes.js # /bookmarks endpoints
-│   └── userRoutes.js     # /users endpoints
-├── services/
-│   └── fetchBlogs.js     # Dev.to API integration
-├── index.js              # App entry point
-└── package.json
+devTrends/
+├── server/
+│   ├── config/
+│   │   ├── mongo.js          # MongoDB connection
+│   │   └── postgres.js       # PostgreSQL connection
+│   ├── controllers/
+│   │   ├── articleController.js   # Article operations
+│   │   ├── bookmarkController.js  # Bookmark management
+│   │   └── userController.js      # User auth
+│   ├── jobs/
+│   │   └── cronJobs.js       # Scheduled blog fetching
+│   ├── models/
+│   │   └── Article.js        # Mongoose article schema
+│   ├── routes/
+│   │   ├── articleRoutes.js  # /articles endpoints
+│   │   ├── bookmarkRoutes.js # /bookmarks endpoints
+│   │   └── userRoutes.js     # /users endpoints
+│   ├── services/
+│   │   └── fetchBlogs.js     # Multi-source blog fetching
+│   └── index.js              # Server entry point
+│
+└── client/
+    └── src/
+        ├── app/
+        │   ├── page.js           # Home feed
+        │   ├── login/page.js     # Login page
+        │   ├── register/page.js  # Registration page
+        │   └── bookmarks/page.js # Saved articles
+        ├── components/
+        │   ├── Navbar.jsx        # Navigation bar
+        │   └── ArticleCard.jsx   # Article card component
+        └── services/
+            └── api.js            # API client
 ```
+
+## Blog Sources
+
+| Source       | Type | Content                               |
+| ------------ | ---- | ------------------------------------- |
+| Dev.to       | API  | JavaScript articles                   |
+| Medium       | RSS  | Programming tag                       |
+| HackerNews   | API  | Top stories                           |
+| Reddit       | API  | r/programming, r/webdev, r/javascript |
+| Hashnode     | RSS  | Developer blogs                       |
+| FreeCodeCamp | RSS  | Tutorials & news                      |
 
 ## API Endpoints
 
@@ -48,9 +81,11 @@ server/
 
 ### Articles
 
-| Method | Endpoint    | Description            |
-| ------ | ----------- | ---------------------- |
-| GET    | `/articles` | Get latest 20 articles |
+| Method | Endpoint                  | Description               |
+| ------ | ------------------------- | ------------------------- |
+| GET    | `/articles`               | Get articles (default 50) |
+| GET    | `/articles?source=Dev.to` | Filter by source          |
+| GET    | `/articles?limit=100`     | Custom limit              |
 
 ### Bookmarks
 
@@ -72,19 +107,26 @@ JWT_SECRET=your_jwt_secret
 ## Setup & Run
 
 ```bash
-# Install dependencies
+# Server (runs on port 3001)
+cd server
 npm install
-
-# Start development server (port 3000)
 npm start
+
+# Client (runs on port 3000)
+cd client
+npm install
+npm run dev
 ```
 
 ## Features
 
-- **Blog Aggregation**: Automatically fetches JavaScript articles from Dev.to API
-- **Scheduled Updates**: Cron job runs hourly to fetch new articles
-- **User Authentication**: Secure registration/login with hashed passwords
-- **Bookmarking**: Users can save articles for later reading
+- **Multi-Source Aggregation**: Fetches from 6+ developer platforms
+- **Automatic Updates**: Cron job runs hourly + fetch on startup
+- **Source Filtering**: Filter articles by platform
+- **User Authentication**: Secure JWT-based auth
+- **Bookmarking**: Save articles for later reading
+- **Responsive UI**: Dark theme with Tailwind CSS
+- **Real-time Feed**: Latest articles from the dev community
 
 ## Database Schemas
 
@@ -92,9 +134,9 @@ npm start
 
 - `title` - Article title
 - `summary` - Article description
-- `url` - Original article URL
+- `url` - Original article URL (unique)
 - `image` - Cover image
-- `source` - Source platform (e.g., "Dev.to")
+- `source` - Source platform
 - `tags` - Array of tags
 - `publishedAt` - Publication date
 
