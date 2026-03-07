@@ -2,32 +2,32 @@
 
 import { useEffect, useState } from "react";
 import { getArticles, addBookmark } from "@/services/api";
-import ArticleCard from "@/components/ArticleCard";
-
-const SOURCES = [
-  "All",
-  "Dev.to",
-  "Medium",
-  "HackerNews",
-  "Reddit",
-  "Hashnode",
-  "FreeCodeCamp",
-];
+import Navbar from "@/components/Navbar";
+import HeroArticle from "@/components/HeroArticle";
+import RecommendedSidebar from "@/components/RecommendedSidebar";
+import ArticleSlider from "@/components/ArticleSlider";
 
 export default function Home() {
   const [articles, setArticles] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [selectedSource, setSelectedSource] = useState("All");
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     fetchArticles();
-  }, [selectedSource]);
+  }, [selectedCategory]);
 
   const fetchArticles = async () => {
     setLoading(true);
     try {
-      const source = selectedSource === "All" ? "" : selectedSource;
-      const data = await getArticles(source, 50);
+      // Map categories to sources
+      let source = "";
+      if (selectedCategory === "News") source = "HackerNews";
+      else if (selectedCategory === "Guides") source = "FreeCodeCamp";
+      else if (selectedCategory === "Trending") source = "Reddit";
+      else if (selectedCategory === "GitHub") source = "Dev.to";
+
+      const data = await getArticles(source, 100);
       setArticles(data);
     } catch (err) {
       console.error("Failed to fetch articles:", err);
@@ -51,56 +51,109 @@ export default function Home() {
     }
   };
 
+  const handleSearch = (query) => {
+    setSearchQuery(query);
+    // Filter articles by search query
+    if (query) {
+      const filtered = articles.filter(
+        (a) =>
+          a.title.toLowerCase().includes(query.toLowerCase()) ||
+          a.summary?.toLowerCase().includes(query.toLowerCase()),
+      );
+      setArticles(filtered);
+    } else {
+      fetchArticles();
+    }
+  };
+
+  // Get hero article (most recent with image)
+  const heroArticle = articles.find((a) => a.image) || articles[0];
+
+  // Get recommended articles (different from hero)
+  const recommendedArticles = articles
+    .filter((a) => a._id !== heroArticle?._id)
+    .slice(0, 5);
+
+  // Get trending articles (from HackerNews or Reddit)
+  const trendingArticles = articles
+    .filter(
+      (a) => a.source?.includes("HackerNews") || a.source?.includes("Reddit"),
+    )
+    .slice(0, 4);
+
+  // Get slider articles
+  const sliderArticles = articles
+    .filter((a) => a._id !== heroArticle?._id)
+    .slice(5, 15);
+
+  // Get articles by source for additional sliders
+  const devToArticles = articles
+    .filter((a) => a.source === "Dev.to")
+    .slice(0, 10);
+  const mediumArticles = articles
+    .filter((a) => a.source === "Medium")
+    .slice(0, 10);
+
+  if (loading) {
+    return (
+      <>
+        <Navbar
+          selectedCategory={selectedCategory}
+          onCategoryChange={setSelectedCategory}
+          onSearch={handleSearch}
+        />
+        <div className="min-h-screen flex items-center justify-center">
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-16 w-16 border-4 border-purple-500 border-t-transparent mx-auto"></div>
+            <p className="mt-4 text-gray-600 font-medium">
+              Loading articles...
+            </p>
+          </div>
+        </div>
+      </>
+    );
+  }
+
   return (
-    <div className="max-w-7xl mx-auto px-4 py-8">
-      <div className="text-center mb-10">
-        <h1 className="text-4xl font-bold mb-4">
-          🔥 Trending Developer Articles
-        </h1>
-        <p className="text-gray-400">
-          Stay updated with the latest from Dev.to, Medium, HackerNews, Reddit &
-          more
-        </p>
-      </div>
+    <>
+      <Navbar
+        selectedCategory={selectedCategory}
+        onCategoryChange={setSelectedCategory}
+        onSearch={handleSearch}
+      />
 
-      {/* Source Filter */}
-      <div className="flex flex-wrap justify-center gap-3 mb-8">
-        {SOURCES.map((source) => (
-          <button
-            key={source}
-            onClick={() => setSelectedSource(source)}
-            className={`px-4 py-2 rounded-full text-sm font-medium transition ${
-              selectedSource === source
-                ? "bg-blue-600 text-white"
-                : "bg-gray-800 text-gray-300 hover:bg-gray-700"
-            }`}
-          >
-            {source}
-          </button>
-        ))}
-      </div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Main Grid Layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          {/* Left Column - Hero + Sliders */}
+          <div className="lg:col-span-8 space-y-8">
+            {/* Hero Article */}
+            {heroArticle && <HeroArticle article={heroArticle} />}
 
-      {/* Articles Grid */}
-      {loading ? (
-        <div className="text-center py-20">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto"></div>
-          <p className="mt-4 text-gray-400">Loading articles...</p>
-        </div>
-      ) : articles.length === 0 ? (
-        <div className="text-center py-20">
-          <p className="text-gray-400">No articles found</p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {articles.map((article) => (
-            <ArticleCard
-              key={article._id}
-              article={article}
+            {/* Article Slider */}
+            <ArticleSlider articles={sliderArticles} title="Latest Articles" />
+
+            {/* Dev.to Articles */}
+            {devToArticles.length > 0 && (
+              <ArticleSlider articles={devToArticles} title="From Dev.to" />
+            )}
+
+            {/* Medium Articles */}
+            {mediumArticles.length > 0 && (
+              <ArticleSlider articles={mediumArticles} title="From Medium" />
+            )}
+          </div>
+
+          {/* Right Column - Sidebar */}
+          <div className="lg:col-span-4">
+            <RecommendedSidebar
+              articles={recommendedArticles}
+              trendingArticles={trendingArticles}
               onBookmark={handleBookmark}
             />
-          ))}
+          </div>
         </div>
-      )}
-    </div>
+      </div>
+    </>
   );
 }

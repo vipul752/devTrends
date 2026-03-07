@@ -5,7 +5,6 @@ export const addBookmark = async (req, res) => {
   const { userId, articleId } = req.body;
 
   try {
-    // Check if bookmark already exists
     const existing = await pool.query(
       "SELECT * FROM bookmarks WHERE user_id=$1 AND article_id=$2",
       [userId, articleId],
