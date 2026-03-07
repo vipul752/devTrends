@@ -6,6 +6,16 @@ import { getBookmarks } from "@/services/api";
 import ArticleCard from "@/components/ArticleCard";
 
 export default function BookmarksPage() {
+  const fetchBookmarks = async (userId) => {
+    try {
+      const data = await getBookmarks(userId);
+      setBookmarks(data);
+    } catch (err) {
+      console.error("Failed to fetch bookmarks:", err);
+    }
+    setLoading(false);
+  };
+
   const router = useRouter();
   const [bookmarks, setBookmarks] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -19,16 +29,6 @@ export default function BookmarksPage() {
 
     fetchBookmarks(userId);
   }, []);
-
-  const fetchBookmarks = async (userId) => {
-    try {
-      const data = await getBookmarks(userId);
-      setBookmarks(data);
-    } catch (err) {
-      console.error("Failed to fetch bookmarks:", err);
-    }
-    setLoading(false);
-  };
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
@@ -51,9 +51,12 @@ export default function BookmarksPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {bookmarks.map((bookmark) => (
-            <ArticleCard key={bookmark._id} article={bookmark.article} />
-          ))}
+          {bookmarks.map(
+            (bookmark) =>
+              bookmark.article && (
+                <ArticleCard key={bookmark.id} article={bookmark.article} />
+              ),
+          )}
         </div>
       )}
     </div>
