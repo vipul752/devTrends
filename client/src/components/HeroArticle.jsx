@@ -12,31 +12,31 @@ export default function HeroArticle({ article }) {
     : "";
 
   return (
-    <section className="relative p-10 md:p-12 rounded-3xl bg-white shadow-xl overflow-hidden">
+    <section className="relative p-10 md:p-12 rounded-3xl bg-card shadow-xl overflow-hidden border border-border">
       {/* Gradient Sphere */}
-      <div className="absolute -right-10 -top-10 w-72 h-72 bg-gradient-to-br from-purple-400 via-blue-400 to-pink-400 blur-3xl rounded-full opacity-40"></div>
-      <div className="absolute -right-20 bottom-0 w-48 h-48 bg-gradient-to-tr from-blue-300 to-purple-300 blur-2xl rounded-full opacity-30"></div>
+      <div className="absolute -right-10 -top-10 w-72 h-72 bg-gradient-to-br from-zinc-400 via-neutral-400 to-zinc-500 blur-3xl rounded-full opacity-20"></div>
+      <div className="absolute -right-20 bottom-0 w-48 h-48 bg-gradient-to-tr from-zinc-300 to-neutral-400 blur-2xl rounded-full opacity-15"></div>
 
       <div className="relative z-10">
         <div className="flex items-center gap-3 mb-4">
-          <span className="px-3 py-1 bg-purple-100 text-purple-700 text-xs font-semibold rounded-full uppercase tracking-wide">
+          <span className="px-3 py-1 bg-secondary text-foreground text-xs font-semibold rounded-full uppercase tracking-wide">
             Best of the Week
           </span>
-          <span className="text-gray-400 text-sm">{formattedDate}</span>
+          <span className="text-muted-foreground text-sm">{formattedDate}</span>
         </div>
 
-        <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 max-w-2xl leading-tight mb-6">
+        <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground max-w-2xl leading-tight mb-6">
           {article.title}
         </h1>
 
-        <p className="text-gray-600 text-lg max-w-xl mb-6 line-clamp-2">
+        <p className="text-muted-foreground text-lg max-w-xl mb-6 line-clamp-2">
           {article.summary}
         </p>
 
         {article.tags && article.tags.length > 0 && (
           <div className="flex flex-wrap gap-2 mb-8">
             {article.tags.slice(0, 4).map((tag, index) => (
-              <span key={index} className="text-purple-600 text-sm font-medium">
+              <span key={index} className="text-foreground text-sm font-medium">
                 #{tag}
               </span>
             ))}
@@ -46,7 +46,7 @@ export default function HeroArticle({ article }) {
         <div className="flex items-center gap-4">
           <a
             href={`/article/${article._id}`}
-            className="inline-flex items-center gap-2 px-6 py-3 bg-gray-900 text-white rounded-full font-medium hover:bg-gray-800 transition-all shadow-lg hover:shadow-xl"
+            className="inline-flex items-center gap-2 px-6 py-3 bg-foreground text-background rounded-full font-medium hover:bg-foreground/90 transition-all shadow-lg hover:shadow-xl"
           >
             Read article
             <svg
@@ -64,9 +64,11 @@ export default function HeroArticle({ article }) {
               />
             </svg>
           </a>
-          <span className="text-sm text-gray-500">
+          <span className="text-sm text-muted-foreground">
             from{" "}
-            <span className="font-medium text-gray-700">{article.source}</span>
+            <span className="font-medium text-foreground">
+              {article.source}
+            </span>
           </span>
         </div>
       </div>

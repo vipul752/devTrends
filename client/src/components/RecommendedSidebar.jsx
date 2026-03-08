@@ -11,41 +11,43 @@ export default function RecommendedSidebar({
   return (
     <div className="space-y-6">
       {/* Trending Today Section */}
-      <div className="bg-white rounded-2xl p-6 shadow-lg">
+      <div className="bg-card rounded-2xl p-6 shadow-lg border border-border">
         <div className="flex items-center gap-2 mb-4">
           <span className="text-xl">🔥</span>
-          <h3 className="font-bold text-lg text-gray-900">Trending Today</h3>
+          <h3 className="font-bold text-lg text-foreground">Trending Today</h3>
         </div>
 
         {trendingArticles?.slice(0, 4).map((article, index) => (
           <a
             key={article._id}
             href={`/article/${article._id}`}
-            className="flex items-start gap-3 py-3 border-b border-gray-100 last:border-0 hover:bg-gray-50 -mx-2 px-2 rounded-lg transition-all group"
+            className="flex items-start gap-3 py-3 border-b border-border last:border-0 hover:bg-secondary -mx-2 px-2 rounded-lg transition-all group"
           >
-            <span className="text-2xl font-bold text-gray-200 group-hover:text-purple-300 transition-colors">
+            <span className="text-2xl font-bold text-muted-foreground/30 group-hover:text-muted-foreground transition-colors">
               {String(index + 1).padStart(2, "0")}
             </span>
             <div className="flex-1 min-w-0">
-              <h4 className="font-medium text-gray-900 text-sm line-clamp-2 group-hover:text-purple-600 transition-colors">
+              <h4 className="font-medium text-foreground text-sm line-clamp-2 group-hover:text-muted-foreground transition-colors">
                 {article.title}
               </h4>
-              <p className="text-xs text-gray-400 mt-1">{article.source}</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                {article.source}
+              </p>
             </div>
           </a>
         ))}
       </div>
 
       {/* Recommended Section */}
-      <div className="bg-white rounded-2xl overflow-hidden shadow-lg">
+      <div className="bg-card rounded-2xl overflow-hidden shadow-lg border border-border">
         <div className="p-6 pb-4">
-          <h3 className="font-bold text-lg text-gray-900">Recommended</h3>
+          <h3 className="font-bold text-lg text-foreground">Recommended</h3>
         </div>
 
         {/* Featured Card */}
         {featuredArticle && (
           <a href={`/article/${featuredArticle._id}`} className="block group">
-            <div className="relative h-40 bg-gradient-to-br from-purple-100 to-blue-100 overflow-hidden">
+            <div className="relative h-40 bg-secondary overflow-hidden">
               {featuredArticle.image ? (
                 <img
                   src={featuredArticle.image}
@@ -59,10 +61,10 @@ export default function RecommendedSidebar({
               )}
             </div>
             <div className="p-4">
-              <p className="text-xs text-purple-600 font-medium mb-1">
+              <p className="text-xs text-foreground font-medium mb-1">
                 {featuredArticle.source}
               </p>
-              <h4 className="font-semibold text-gray-900 line-clamp-2 group-hover:text-purple-600 transition-colors">
+              <h4 className="font-semibold text-foreground line-clamp-2 group-hover:text-muted-foreground transition-colors">
                 {featuredArticle.title}
               </h4>
             </div>
@@ -77,7 +79,7 @@ export default function RecommendedSidebar({
               href={`/article/${article._id}`}
               className="flex items-center gap-3 group"
             >
-              <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-gray-100 to-gray-200 overflow-hidden flex-shrink-0">
+              <div className="w-12 h-12 rounded-lg bg-secondary overflow-hidden flex-shrink-0">
                 {article.image ? (
                   <img
                     src={article.image}
@@ -91,10 +93,10 @@ export default function RecommendedSidebar({
                 )}
               </div>
               <div className="flex-1 min-w-0">
-                <h4 className="font-medium text-sm text-gray-900 line-clamp-2 group-hover:text-purple-600 transition-colors">
+                <h4 className="font-medium text-sm text-foreground line-clamp-2 group-hover:text-muted-foreground transition-colors">
                   {article.title}
                 </h4>
-                <p className="text-xs text-gray-400 mt-0.5">
+                <p className="text-xs text-muted-foreground mt-0.5">
                   {article.source} •{" "}
                   {new Date(article.publishedAt).toLocaleDateString("en-US", {
                     month: "short",
@@ -108,7 +110,7 @@ export default function RecommendedSidebar({
       </div>
 
       {/* GitHub Trending */}
-      <div className="bg-gradient-to-br from-gray-900 to-gray-800 rounded-2xl p-6 shadow-lg text-white">
+      <div className="bg-foreground rounded-2xl p-6 shadow-lg text-background">
         <div className="flex items-center gap-2 mb-4">
           <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
             <path
@@ -119,14 +121,14 @@ export default function RecommendedSidebar({
           </svg>
           <h3 className="font-bold">GitHub Trending</h3>
         </div>
-        <p className="text-gray-400 text-sm mb-4">
+        <p className="text-background/60 text-sm mb-4">
           Discover trending repositories
         </p>
         <a
           href="https://github.com/trending"
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 text-sm text-purple-400 hover:text-purple-300 transition-colors"
+          className="inline-flex items-center gap-2 text-sm text-background/80 hover:text-background transition-colors"
         >
           View on GitHub
           <svg

@@ -2,30 +2,37 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
-import { Bookmark, LogOut, Search, Menu } from "lucide-react";
+import { AnimatedSearchBar } from "@/components/ui/animated-search-bar";
+import {
+  Bookmark,
+  LogOut,
+  Search,
+  Menu,
+  Sparkles,
+  Sun,
+  Moon,
+} from "lucide-react";
 
-const CATEGORIES = [
-  { name: "All", icon: "🔥" },
-  { name: "AI", icon: "🤖" },
-  { name: "React", icon: "⚛️" },
-  { name: "Node", icon: "🟢" },
-  { name: "DevOps", icon: "🔧" },
-  { name: "Python", icon: "🐍" },
-  { name: "Frontend", icon: "🎨" },
-  { name: "Backend", icon: "⚙️" },
-];
 
 export default function Navbar({
   selectedCategory,
   onCategoryChange,
   onSearch,
+  articles = [],
 }) {
   const [token, setToken] = useState(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const { theme, setTheme } = useTheme();
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     setToken(localStorage.getItem("token"));
@@ -44,44 +51,59 @@ export default function Navbar({
   };
 
   return (
-    <nav className="bg-background/80 backdrop-blur-md border-b sticky top-0 z-50">
+    <nav className="bg-background/60 backdrop-blur-xl border-b border-border/50 sticky top-0 z-50 shadow-lg shadow-background/20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Main Nav */}
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
           <div className="flex items-center gap-4">
-            <Link href="/" className="text-2xl font-bold">
-              Dev<span className="text-purple-600">Trends</span>
+            <Link
+              href="/"
+              className="text-2xl font-bold tracking-tight flex items-center gap-2"
+            >
+              <span className="text-foreground">DevTrends</span>
             </Link>
           </div>
 
-          {/* Search */}
-          <form
-            onSubmit={handleSearchSubmit}
-            className="hidden md:flex flex-1 max-w-md mx-8"
-          >
-            <div className="relative w-full">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search articles..."
-                className="pl-10 rounded-full bg-muted/50"
-              />
-            </div>
-          </form>
+          {/* Animated Search Bar */}
+          <div className="hidden md:flex flex-1 justify-center max-w-lg mx-8">
+            <AnimatedSearchBar onSearch={onSearch} articles={articles} />
+          </div>
 
-          {/* Auth */}
-          <div className="flex items-center gap-3">
+          {/* Theme Toggle & Auth */}
+          <div className="flex items-center gap-2">
+            {mounted && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
+                className="hover:bg-primary/10 hover:text-primary"
+                aria-label="Toggle theme"
+              >
+                {theme === "dark" ? (
+                  <Sun className="h-5 w-5" />
+                ) : (
+                  <Moon className="h-5 w-5" />
+                )}
+              </Button>
+            )}
             {token ? (
               <>
                 <Link href="/bookmarks">
-                  <Button variant="ghost" size="icon">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="hover:bg-primary/10 hover:text-primary"
+                  >
                     <Bookmark className="h-5 w-5" />
                   </Button>
                 </Link>
-                <Button variant="outline" size="sm" onClick={handleLogout}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleLogout}
+                  className="border-border/50 hover:bg-destructive/10 hover:text-destructive hover:border-destructive/50"
+                >
                   <LogOut className="h-4 w-4 mr-2" />
                   Logout
                 </Button>
@@ -89,16 +111,20 @@ export default function Navbar({
             ) : (
               <>
                 <Link href="/login">
-                  <Button variant="ghost" size="sm">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="hover:bg-primary/10 hover:text-primary"
+                  >
                     Login
                   </Button>
                 </Link>
-                <Link href="/register">
+                <Link href="register">
                   <Button
                     size="sm"
-                    className="bg-purple-600 hover:bg-purple-700"
+                    className="bg-foreground text-background hover:bg-foreground/90 shadow-lg"
                   >
-                    Register
+                    Get Started
                   </Button>
                 </Link>
               </>
@@ -106,7 +132,7 @@ export default function Navbar({
             <Button
               variant="ghost"
               size="icon"
-              className="md:hidden"
+              className="md:hidden hover:bg-primary/10"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             >
               <Menu className="h-5 w-5" />
@@ -115,29 +141,12 @@ export default function Navbar({
         </div>
 
         {/* Categories */}
-        <div className="hidden md:flex items-center gap-1 pb-3 overflow-x-auto hide-scrollbar">
-          {CATEGORIES.map((cat) => (
-            <Button
-              key={cat.name}
-              variant={selectedCategory === cat.name ? "default" : "ghost"}
-              size="sm"
-              onClick={() => onCategoryChange && onCategoryChange(cat.name)}
-              className={
-                selectedCategory === cat.name
-                  ? "bg-purple-600 hover:bg-purple-700"
-                  : ""
-              }
-            >
-              <span className="mr-1.5">{cat.icon}</span>
-              {cat.name}
-            </Button>
-          ))}
-        </div>
+   
       </div>
 
       {/* Mobile Menu */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t bg-background px-4 py-4 space-y-4">
+        <div className="md:hidden border-t border-border/50 bg-background/95 backdrop-blur-xl px-4 py-4 space-y-4">
           <form onSubmit={handleSearchSubmit}>
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -146,28 +155,11 @@ export default function Navbar({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search articles..."
-                className="pl-10"
+                className="pl-10 rounded-full"
               />
             </div>
           </form>
-          <Separator />
-          <div className="flex flex-wrap gap-2">
-            {CATEGORIES.map((cat) => (
-              <Button
-                key={cat.name}
-                variant={selectedCategory === cat.name ? "default" : "outline"}
-                size="sm"
-                onClick={() => {
-                  onCategoryChange && onCategoryChange(cat.name);
-                  setMobileMenuOpen(false);
-                }}
-                className={selectedCategory === cat.name ? "bg-purple-600" : ""}
-              >
-                <span className="mr-1">{cat.icon}</span>
-                {cat.name}
-              </Button>
-            ))}
-          </div>
+         
         </div>
       )}
     </nav>

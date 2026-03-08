@@ -71,9 +71,9 @@ export default function ArticleSlider({ articles, title = "Latest Articles" }) {
           <a
             key={article._id}
             href={`/article/${article._id}`}
-            className="min-w-[300px] max-w-[300px] bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 group"
+            className="min-w-[300px] max-w-[300px] bg-card rounded-2xl overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300 group border border-border"
           >
-            <div className="h-40 bg-gradient-to-br from-purple-100 to-blue-100 overflow-hidden">
+            <div className="h-40 bg-secondary overflow-hidden">
               {article.image ? (
                 <img
                   src={article.image}
@@ -88,20 +88,20 @@ export default function ArticleSlider({ articles, title = "Latest Articles" }) {
             </div>
             <div className="p-5">
               <div className="flex items-center gap-2 mb-2">
-                <span className="text-xs font-medium text-purple-600 bg-purple-50 px-2 py-1 rounded-full">
+                <span className="text-xs font-medium text-foreground bg-secondary px-2 py-1 rounded-full">
                   {article.source}
                 </span>
-                <span className="text-xs text-gray-400">
+                <span className="text-xs text-muted-foreground">
                   {new Date(article.publishedAt).toLocaleDateString("en-US", {
                     month: "short",
                     day: "numeric",
                   })}
                 </span>
               </div>
-              <h3 className="font-semibold text-gray-900 line-clamp-2 group-hover:text-purple-600 transition-colors">
+              <h3 className="font-semibold text-foreground line-clamp-2 group-hover:text-muted-foreground transition-colors">
                 {article.title}
               </h3>
-              <p className="text-sm text-gray-500 mt-2 line-clamp-2">
+              <p className="text-sm text-muted-foreground mt-2 line-clamp-2">
                 {article.summary}
               </p>
             </div>
